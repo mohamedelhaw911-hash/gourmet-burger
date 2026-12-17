@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gourmet Burger | Interactive Menu</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background-color: #f8f5f0;
+      color: #222;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #1e1e1e;
+      color: #fff;
+      padding: 15px 30px;
+    }
+
+    .cart-btn {
+      background-color: #e67e22;
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+
+    h2 {
+      margin-bottom: 16px;
+      color: #333;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+
+    .menu-item {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .menu-item h3 {
+      margin-bottom: 8px;
+    }
+
+    .menu-item p {
+      color: #666;
+      margin-bottom: 12px;
+    }
+
+    .menu-item .price {
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: #d35400;
+      margin-bottom: 12px;
+    }
+
+    .primary-btn {
+      background-color: #d35400;
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .primary-btn:hover {
+      background-color: #b84700;
+    }
+
+    .full-width {
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .customizer-section {
+      background: #fff;
+      padding: 24px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin: 16px 0;
+    }
+
+    .option-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+
+    .option-group select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    .customizer-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+    }
+
+    .cart-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 340px;
+      height: 100%;
+      background: #fff;
+      box-shadow: -4px 0 15px rgba(0, 0, 0, 0.15);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 1000;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .cart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 10px;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 26px;
+      cursor: pointer;
+    }
+
+    .cart-items {
+      flex: 1;
+      overflow-y: auto;
+      margin: 15px 0;
+    }
+
+    .cart-item {
+      border-bottom: 1px solid #eee;
+      padding: 10px 0;
+    }
+
+    .cart-item-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .cart-item-controls button {
+      padding: 2px 8px;
+      cursor: pointer;
+    }
+
+    .cart-footer {
+      border-top: 1px solid #eee;
+      padding-top: 12px;
+    }
+
+    @media (max-width: 768px) {
+      .menu-grid {
+        grid-template-columns: 1fr;
+      }
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <h1>🍔 Gourmet Burger</h1>
+    <button id="cartToggleBtn" class="cart-btn">
+      Cart (<span id="cartCount">0</span>) - $<span id="headerTotal">0.00</span>
+    </button>
+  </header>
+
+  <main class="container">
+    <section class="menu-section">
+      <h2>Our Burgers</h2>
+      <div id="menuGrid" class="menu-grid"></div>
+    </section>
+
+    <section id="customizerSection" class="customizer-section">
+      <h2>Customize Your Burger: <span id="selectedBurgerName">Classic Smash</span></h2>
+      <div class="options-grid">
+        <div class="option-group">
+          <label for="bunSelect">Bun</label>
+          <select id="bunSelect">
+            <option value="Brioche" data-price="0">Brioche (+$0.00)</option>
+            <option value="Sesame" data-price="0">Sesame (+$0.00)</option>
+            <option value="Gluten-Free" data-price="1.5">Gluten-Free (+$1.50)</option>
+          </select>
+        </div>
+
+        <div class="option-group">
+          <label for="pattySelect">Patty</label>
+          <select id="pattySelect">
+            <option value="Beef" data-price="0">Single Beef (+$0.00)</option>
+            <option value="Double Beef" data-price="3.0">Double Beef (+$3.00)</option>
+            <option value="Crispy Chicken" data-price="0">Crispy Chicken (+$0.00)</option>
+          </select>
+        </div>
+
+        <div class="option-group">
+          <label for="cheeseSelect">Cheese</label>
+          <select id="cheeseSelect">
+            <option value="Cheddar" data-price="0">Cheddar (+$0.00)</option>
+            <option value="Swiss" data-price="0.75">Swiss (+$0.75)</option>
+            <option value="No Cheese" data-price="0">No Cheese (+$0.00)</option>
+          </select>
+        </div>
+
+        <div class="option-group">
+          <label for="sauceSelect">Sauce</label>
+          <select id="sauceSelect">
+            <option value="House sauce" data-price="0">House Sauce (+$0.00)</option>
+            <option value="Truffle Mayo" data-price="1.0">Truffle Mayo (+$1.00)</option>
+            <option value="Spicy BBQ" data-price="0">Spicy BBQ (+$0.00)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="customizer-footer">
+        <p>Current Item Price: <strong>$<span id="customPrice">8.50</span></strong></p>
+        <button id="addCustomToCartBtn" class="primary-btn">Add Customized Burger to Cart</button>
+      </div>
+    </section>
+  </main>
+
+  <aside id="cartDrawer" class="cart-drawer hidden">
+    <div class="cart-header">
+      <h2>Your Order</h2>
+      <button id="closeCartBtn" class="close-btn">&times;</button>
+    </div>
+    <div id="cartItems" class="cart-items">
+      <p class="empty-msg">Your cart is empty.</p>
+    </div>
+    <div class="cart-footer">
+      <p>Subtotal: <strong>$<span id="subtotal">0.00</span></strong></p>
+      <p>Grand Total: <strong>$<span id="grandTotal">0.00</span></strong></p>
+      <button id="checkoutBtn" class="primary-btn full-width">Submit Order</button>
+    </div>
+  </aside>
+
+  <script>
+    const menuData = [
+      { id: 1, name: "Classic Smash", price: 8.50, category: "Burgers", desc: "Juicy smashed beef with fresh toppings." },
+      { id: 2, name: "Truffle Burger", price: 11.00, category: "Burgers", desc: "Rich truffle mayo and caramelized onions." },
+      { id: 3, name: "Crispy Chicken", price: 9.50, category: "Burgers", desc: "Golden crispy chicken breast with pickles." }
+    ];
+
+    let currentProduct = menuData[0];
+    let cart = JSON.parse(localStorage.getItem("gourmetCart")) || [];
+
+    const menuGrid = document.getElementById("menuGrid");
+    const selectedBurgerName = document.getElementById("selectedBurgerName");
+    const customPriceEl = document.getElementById("customPrice");
+    const bunSelect = document.getElementById("bunSelect");
+    const pattySelect = document.getElementById("pattySelect");
+    const cheeseSelect = document.getElementById("cheeseSelect");
+    const sauceSelect = document.getElementById("sauceSelect");
+
+    const cartDrawer = document.getElementById("cartDrawer");
+    const cartToggleBtn = document.getElementById("cartToggleBtn");
+    const closeCartBtn = document.getElementById("closeCartBtn");
+    const cartItemsEl = document.getElementById("cartItems");
+    const cartCountEl = document.getElementById("cartCount");
+    const headerTotalEl = document.getElementById("headerTotal");
+    const subtotalEl = document.getElementById("subtotal");
+    const grandTotalEl = document.getElementById("grandTotal");
+
+    function renderMenu() {
+      menuGrid.innerHTML = "";
+      menuData.forEach(item => {
+        const article = document.createElement("article");
+        article.className = "menu-item";
+        article.innerHTML = `
+          <div>
+            <h3>${item.name}</h3>
+            <p>${item.desc}</p>
+          </div>
+          <div>
+            <div class="price">$${item.price.toFixed(2)}</div>
+            <button type="button" class="primary-btn" onclick="selectBurger(${item.id})">Customize</button>
+          </div>
+        `;
+        menuGrid.appendChild(article);
+      });
+    }
+
+    function selectBurger(id) {
+      currentProduct = menuData.find(item => item.id === id);
+      selectedBurgerName.textContent = currentProduct.name;
+      updateCustomPrice();
+      document.getElementById("customizerSection").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function getExtraPrice(selectEl) {
+      const option = selectEl.options[selectEl.selectedIndex];
+      return parseFloat(option.dataset.price || 0);
+    }
+
+    function calculateCurrentItemPrice() {
+      return (
+        currentProduct.price +
+        getExtraPrice(bunSelect) +
+        getExtraPrice(pattySelect) +
+        getExtraPrice(cheeseSelect) +
+        getExtraPrice(sauceSelect)
+      );
+    }
+
+    function updateCustomPrice() {
+      customPriceEl.textContent = calculateCurrentItemPrice().toFixed(2);
+    }
+
+    function addToCart(product) {
+      const existingItem = cart.find(item => item.key === product.key);
+      if (existingItem) {
+        existingItem.quantity += 1;
+      } else {
+        cart.push({ ...product, quantity: 1 });
+      }
+      saveCart();
+      renderCart();
+    }
+
+    document.getElementById("addCustomToCartBtn").addEventListener("click", () => {
+      const selectedBurger = {
+        bun: bunSelect.value,
+        patty: pattySelect.value,
+        cheese: cheeseSelect.value,
+        sauce: sauceSelect.value
+      };
+
+      const itemKey = `${currentProduct.id}-${selectedBurger.bun}-${selectedBurger.patty}-${selectedBurger.cheese}-${selectedBurger.sauce}`;
+
+      addToCart({
+        key: itemKey,
+        id: currentProduct.id,
+        name: currentProduct.name,
+        price: calculateCurrentItemPrice(),
+        options: selectedBurger
+      });
+
+      cartDrawer.classList.remove("hidden");
+    });
+
+    function changeQuantity(key, delta) {
+      const item = cart.find(i => i.key === key);
+      if (!item) return;
+      item.quantity += delta;
+      if (item.quantity <= 0) {
+        cart = cart.filter(i => i.key !== key);
+      }
+      saveCart();
+      renderCart();
+    }
+
+    function saveCart() {
+      localStorage.setItem("gourmetCart", JSON.stringify(cart));
+    }
+
+    function renderCart() {
+      if (cart.length === 0) {
+        cartItemsEl.innerHTML = `<p class="empty-msg">Your cart is empty.</p>`;
+      } else {
+        cartItemsEl.innerHTML = cart
+          .map(
+            item => `
+            <div class="cart-item">
+              <strong>${item.name}</strong> - $${(item.price * item.quantity).toFixed(2)}
+              <div style="font-size: 0.85rem; color: #555;">
+                ${item.options.bun}, ${item.options.patty}, ${item.options.cheese}, ${item.options.sauce}
+              </div>
+              <div class="cart-item-controls">
+                <button onclick="changeQuantity('${item.key}', -1)">-</button>
+                <span>${item.quantity}</span>
+                <button onclick="changeQuantity('${item.key}', 1)">+</button>
+              </div>
+            </div>
+          `
+          )
+          .join("");
+      }
+
+      const subtotal = cart.reduce((total, item) => total + item.price * item.quantity, 0);
+      const grandTotal = subtotal;
+      const totalCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+      subtotalEl.textContent = subtotal.toFixed(2);
+      grandTotalEl.textContent = grandTotal.toFixed(2);
+      headerTotalEl.textContent = grandTotal.toFixed(2);
+      cartCountEl.textContent = totalCount;
+    }
+
+    document.getElementById("checkoutBtn").addEventListener("click", () => {
+      if (cart.length === 0) {
+        alert("Your cart is empty!");
+        return;
+      }
+      alert("Order submitted successfully! Total: $" + grandTotalEl.textContent);
+      cart = [];
+      saveCart();
+      renderCart();
+      cartDrawer.classList.add("hidden");
+    });
+
+    [bunSelect, pattySelect, cheeseSelect, sauceSelect].forEach(el =>
+      el.addEventListener("change", updateCustomPrice)
+    );
+    cartToggleBtn.addEventListener("click", () => cartDrawer.classList.toggle("hidden"));
+    closeCartBtn.addEventListener("click", () => cartDrawer.classList.add("hidden"));
+
+    renderMenu();
+    updateCustomPrice();
+    renderCart();
+  </script>
+</body>
+</html>
